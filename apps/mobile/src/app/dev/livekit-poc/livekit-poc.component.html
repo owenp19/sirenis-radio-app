@@ -1,0 +1,135 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>LiveKit PTT PoC</ion-title>
+    <div class="toolbar-buttons">
+      <button class="toolbar-btn" [disabled]="!connected() || connecting()" (click)="disconnect()">
+        📴 Desconectar
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="poc-container">
+    <!-- Estado -->
+    <div class="status-card">
+      <div class="status-row">
+        <span class="status-label">Estado:</span>
+        <span class="badge" [ngClass]="connected() ? 'badge-success' : 'badge-warning'">
+          {{ connecting() ? 'Conectando...' : connected() ? 'Conectado' : 'Desconectado' }}
+        </span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Micrófono:</span>
+        <span class="badge" [ngClass]="microphoneEnabled() ? 'badge-success' : 'badge-danger'">
+          {{ microphoneEnabled() ? 'Activo' : 'Inactivo' }}
+        </span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Transmisión:</span>
+        <span class="badge" [ngClass]="publishing() ? 'badge-success' : 'badge-light'">
+          {{ publishing() ? 'Publicando' : 'Sin publicar' }}
+        </span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">E2EE:</span>
+        <span class="badge" [ngClass]="e2eeEnabled() ? 'badge-success' : 'badge-light'">
+          {{ e2eeEnabled() ? 'Activo' : 'Inactivo' }}
+        </span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">Participantes:</span>
+        <span class="badge badge-info">{{ participants().length }}</span>
+      </div>
+    </div>
+
+    <!-- Errores -->
+    @if (errorMessage()) {
+      <div class="error-card">{{ errorMessage() }}</div>
+    }
+
+    <!-- Configuración -->
+    <div class="config-card">
+      <div class="form-group">
+        <label class="form-label" for="identity-input">Identidad</label>
+        <input
+          id="identity-input"
+          type="text"
+          [(ngModel)]="identity"
+          [disabled]="connected() || connecting()"
+          placeholder="test-device-a o test-device-b"
+          class="form-input"
+        />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="room-input">Sala</label>
+        <input
+          id="room-input"
+          type="text"
+          [(ngModel)]="roomName"
+          [disabled]="connected() || connecting()"
+          class="form-input"
+        />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="e2ee-key-input">Clave E2EE (solo memoria)</label>
+        <input
+          id="e2ee-key-input"
+          type="password"
+          [(ngModel)]="e2eeKey"
+          [disabled]="connected() || connecting()"
+          placeholder="Clave compartida para E2EE"
+          class="form-input"
+        />
+      </div>
+      <button class="btn-primary" [disabled]="connecting()" (click)="connect()">
+        {{ connecting() ? 'Conectando...' : 'Conectar' }}
+      </button>
+    </div>
+
+    <!-- PTT: mantener pulsado para hablar, soltar para cortar -->
+    <div class="ptt-card">
+      <button
+        id="ptt-button"
+        class="btn-ptt"
+        [disabled]="!connected() || connecting()"
+        (pointerdown)="onPointerDown($event)"
+        (pointerup)="onPointerUp()"
+        (pointercancel)="onPointerCancel()"
+        (lostpointercapture)="onLostPointerCapture()"
+        (contextmenu)="$event.preventDefault()"
+      >
+        {{ microphoneEnabled() ? '🔇 Transmitiendo (suelta para cortar)' : '🎤 Mantener pulsado para hablar' }}
+      </button>
+      <button
+        id="ptt-stop-button"
+        class="btn-stop"
+        [disabled]="!connected() || !publishing() || connecting()"
+        (click)="unpublishMicrophone()"
+      >
+        ⏹️ Dejar de transmitir
+      </button>
+    </div>
+
+    <!-- Participantes remotos -->
+    <div class="participants-card">
+      <span class="form-label">Participantes remotos</span>
+      <div class="participant-list">
+        @for (participant of participants(); track participant.identity) {
+          <div class="participant-item">
+            <span class="participant-identity">{{ participant.identity }}</span>
+            <span class="participant-state">
+              {{ participant.audioTrackPublications.size > 0 ? '🔊 Publicando audio' : '⏳ Esperando audio' }}
+            </span>
+          </div>
+        }
+        @if (participants().length === 0) {
+          <div class="participant-empty">Ningún participante remoto</div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Elemento de audio remoto (oculto, se gestiona dinámicamente) -->
+  <audio #remoteAudio autoplay playsinline></audio>
+</ion-content>

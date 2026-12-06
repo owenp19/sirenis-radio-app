@@ -1,0 +1,53 @@
+﻿# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+credentials*.json
+secrets*.json
+tools/livekit-server/livekit.dev.yaml
+
+# Binario descargado por scripts/install-livekit-server.ps1 (55 MB, no versionar)
+tools/livekit-server/*.exe
+tools/livekit-server/*.pid
+
+# Logs / temp
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# Dependencies / builds (future)
+node_modules/
+vendor/
+dist/
+build/
+www/
+android/
+ios/
+coverage/
+.playwright/
+playwright-report/
+test-results/
+
+# PHP / Laravel (future)
+.phpunit.result.cache
+/storage/*.key
+
+# Misc
+*.local

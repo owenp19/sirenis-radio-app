@@ -1,0 +1,40 @@
+# ERRORS — Sirenis Radio
+
+| Fecha | Contexto | Error | Impacto | Resolución/Estado |
+|---|---|---|---|---|
+| 2026-12-03 | Verificación inicial shell | Comandos bash-style (`ls -la`, `&&`, `head`) fallaron en PowerShell | Ninguno; se adaptaron comandos | Resuelto |
+| 2026-12-03 | Instalación skills externos | Primer intento de `npx skills add ...` interrumpido por reinicio de servidor | Instalación incompleta en ese paso | Reanudado; verificado con `npx skills list -a opencode` |
+| 2026-12-03 | ui-ux-pro-max | `uipro init --ai universal` quedó interactivo en primer intento; segundo intento creó skills adicionales en `.agents/skills` | Skills no solicitados/duplicados en `.agents/skills` | Reportado; no eliminados sin confirmación |
+| 2026-12-03 | Auditoría de skills | Solapamiento entre `token-optimizer` local y `super-ahorro-tokens` global; duplicado `ui-ux-pro-max` | Riesgo de instrucciones repetidas | `.opencode/skills` tiene precedencia; limpieza pendiente |
+| 2026-12-04 | Ionic starter | `ionic start` ignoró `--no-deps` y dejó `node_modules` parcial de npm | Mezcla npm/pnpm y lockfiles inconsistentes | Se eliminó `node_modules`; reinstalación limpia con pnpm |
+| 2026-12-04 | pnpm 12 | `onlyBuiltDependencies` en `package.json` ya no se lee; `ERR_PNPM_IGNORED_BUILDS` | Instalación fallaba | Configuración movida a `pnpm-workspace.yaml` y `pnpm approve-builds --all` |
+| 2026-12-04 | Build Laravel | `Invalid default value for 'expires_at'` en migración de leases | Migración fallaba | Tipo cambiado a `dateTime`; migración aplicada sin operaciones destructivas |
+| 2026-12-04 | Gradle/Windows | Ruta con `Sueños` (no-ASCII) bloqueó AGP | Build Android fallaba | Añadido `android.overridePathCheck=true` en `gradle.properties` |
+| 2026-12-04 | Android SDK | Capacitor 9 exige compileSdk 37; solo había platform 36 | Build Android no resolvía SDK | Instalados `platforms;android-37.0` y `build-tools;37.0.0` |
+| 2026-12-04 | Gradle JAVA_HOME | Se forzó una ruta JDK incorrecta (`jdk-21.0.12.1-hotspot`) | Build fallaba al iniciar | Se usó el `JAVA_HOME` real (`jdk-21.0.12.101-hotspot`) |
+| 2026-12-04 | pnpm audit | `@capacitor/cli` arrastraba `tar` con 18 avisos high | Auditoría fallaba | Override `tar@8.1.2`; auditoría sin vulnerabilidades |
+| 2026-12-04 | Prettier script | `pnpm prettier -- --check` pasaba `--` como patrón | `pnpm lint` fallaba | Scripts separados `prettier:check`/`prettier:write` |
+| 2026-12-04 | Playwright config | `webServer` usaba `npm start` | Mezcla npm/pnpm | Cambiado a `pnpm start --port 4200` |
+| 2026-12-05 | SDK PHP LiveKit (`agence104/livekit-server-sdk@1.3.5`) | Discrepancia de licencia: composer.json declara MIT, GitHub API reporta Apache-2.0. SDK comunitario (no oficial). | Bloquea instalación hasta aclarar licencia y ejecutar `composer audit` | Pendiente de decisión del usuario |
+| 2026-12-06 | Ionic/Angular standalone components | `IonBadge`, `IonIcon`, `IonInput`, `IonItem`, `IonLabel`, `IonSelect` no se exportan estáticamente desde `@ionic/angular/standalone` en Ionic 9.0.15 | Build de Angular fallaba con NG1010 | Reemplazados por elementos HTML nativos (`span`, `button`, `input`, `label`) y componentes que sí se exportan (`IonContent`, `IonHeader`, `IonTitle`, `IonToolbar`, `IonButtons`, `IonButton`) |
+| 2026-12-06 | livekit-client 2.26.2 API | `RemoteParticipant.audioTracks` no existe; se usa `audioTrackPublications`; `createRoom` y `createLocalAudioTrack` no se exportan desde paquete principal | Build de Angular fallaba | Usar `audioTrackPublications`, `new Room()` y `navigator.mediaDevices.getUserMedia()` + `new LocalAudioTrack()` |
+| 2026-12-06 | firebase/php-jwt HS256 | Claves demasiado cortas rechazadas por OpenSSL ("Provided key is too short") | Pruebas PHPUnit fallaban | Usar claves de prueba de 32+ caracteres |
+| 2026-12-06 | Angular environment import | Path `../../environments/environment` incorrecto desde `src/app/core/services/` | Build de Angular fallaba con TS2307 | Corregido a `../../../environments/environment` |
+| 2026-12-06 | Instalador LiveKit | `#requires -RunAsAdministrator` impedía instalar sin elevación | El instalador no podía ejecutarse en sesión normal | Directiva eliminada; instalación dentro del proyecto sin permisos administrativos |
+| 2026-12-06 | Inicio LiveKit | Interpolación `"$BindAddress:$Port"` interpretada como variable con calificador y error de sintaxis | Script no ejecutable | Corregido a `"${BindAddress}:$Port"`; grep de patrones similares sin resultados |
+| 2026-12-06 | Inicio LiveKit | `StandardOutput.ReadToEnd()` bloqueaba el script hasta que el proceso terminara | LiveKit no quedaba en segundo plano y el orquestador se colgaba | Reemplazado por `Start-Process` con redirección a archivos de log y espera activa de puerto |
+| 2026-12-06 | Orquestador | `--port` no aparecía en la ayuda corta de LiveKit | Duda sobre validez del argumento | Confirmado con `help-verbose` que `--port` es un flag generado válido |
+| 2026-12-06 | Verificación MariaDB | Solo se comprobaba TCP/mysqladmin; mostraba "RESPONDIO PERO SIN CONFIRMACION" | Falso positivo: un puerto abierto no garantiza SQL válido | Validación real con `artisan db:show`; exige MariaDB y BD `sirenis_radio` |
+| 2026-12-06 | Orquestador | Laravel nunca se iniciaba; solo se informaba "PUERTO 8000 LIBRE" | Entorno incompleto | Inicio automático con `artisan serve`, espera de `/up` HTTP 200 y registro de PID/logs |
+| 2026-12-06 | Parada de servicios | `stop-livekit-server.ps1` filtraba solo por nombre de proceso | Riesgo de detener LiveKit de otro proyecto | PID registrado + verificación de ruta del ejecutable; respaldo solo con ruta coincidente |
+| 2026-12-06 | Rutas de scripts | `Get-SirenisRepoRoot` calculaba `scripts/` en lugar de la raíz del repo | Rutas de binario/PID/logs incorrectas en la primera prueba | Corregido a dos niveles padre desde `scripts/lib` |
+| 2026-12-06 | Parada Laravel | `artisan serve` crea un proceso hijo `php -S` que quedaba vivo al matar solo el padre | Puerto 8000 seguía ocupado | Parada de hijos por `ParentProcessId` + respaldo limitado a `server.php` y `0.0.0.0:8000` del proyecto |
+| 2026-12-06 | Configuración LiveKit | `apps/api/.env` no contiene variables `LIVEKIT_*` | El orquestador arranca, pero el endpoint POC no puede emitir tokens | `LIVEKIT_*` locales configuradas; servidor usa `livekit.dev.yaml` |
+| 2026-12-06 | Token LiveKit | `LiveKitTokenIssuer` no estaba enlazado en el contenedor (`Unresolvable dependency $apiKey`) | Endpoint POC devolvía 500 | Binding en `AppServiceProvider::register()` con `config('livekit.*')` |
+| 2026-12-06 | Firma JWT | Secreto `secret` del modo `--dev` demasiado corto para HS256 | `Provided key is too short` al firmar | Par generado con `livekit-server generate-keys`; servidor reiniciado con `--config` |
+| 2026-12-06 | Publicación de audio | Pista creada desde `MediaStreamTrack` crudo quedaba con origen `unknown` | LiveKit rechazaba publicar (`insufficient permissions`) | `createLocalAudioTrack()` y `publishTrack(..., { source: Track.Source.Microphone })` |
+| 2026-12-06 | Botón Desconectar | `[disabled]="connected()"` invertido | No se podía desconectar con sesión activa | `[disabled]="!connected() || connecting()"` |
+| 2026-12-06 | PTT | `onPointerUp()` vacío y `toggleMicrophone()` convertían el PTT en interruptor | Micrófono quedaba activo al soltar | Pulsar activa; soltar, `pointercancel` y `lostpointercapture` silencian |
+| 2026-12-06 | Lista de participantes | El componente nunca actualizaba la señal `participants` | Mostraba siempre 0 participantes remotos | Emisor `participantsChanged$` en `LiveKitService` y suscripción en el componente |
+| 2026-12-06 | E2EE | `RoomOptions.e2ee` inicializa el manager pero no cifra medios | `isE2EEEnabled` permanecía en falso | `await room.setE2EEEnabled(true)` tras conectar |
+| 2026-12-06 | Worker E2EE | `new URL('livekit-client/e2ee-worker', import.meta.url)` se resolvía relativo al fuente | Build fallaba (`Could not resolve`) | Copiar worker con `angular.json` y cargar `assets/livekit/livekit-client.e2ee.worker.mjs` |

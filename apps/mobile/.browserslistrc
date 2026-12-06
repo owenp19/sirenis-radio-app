@@ -1,0 +1,21 @@
+# This file is used by the build system to adjust CSS and JS output to support the specified browsers below.
+# For additional information regarding the format and rule options, please see:
+# https://github.com/browserslist/browserslist#queries
+
+# For the full list of supported browsers by the Angular framework, please see:
+# https://angular.dev/reference/versions#browser-support
+
+# Angular 22 supports the "widely available" Baseline of 2026-05-07.
+# The queries below mirror that official policy so only supported browsers are
+# targeted, keeping current Android and iOS support without obsolete browsers.
+
+# You can see what browsers were selected by your queries by running:
+#   pnpm exec browserslist
+
+Chrome >=119
+Edge >=119
+Firefox >=119
+Safari >=17
+iOS >=17
+and_chr >=119
+and_ff >=119
