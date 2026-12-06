@@ -12,6 +12,7 @@
 - Verificado: Playwright 4/4, `pnpm lint`, `pnpm test:unit` (13), PHPUnit LiveKit 15/15, `pnpm exec ng build` (persiste sólo el aviso de presupuesto SCSS del PoC, 3.23 kB > 2 kB).
 - Corregidos 5 defectos funcionales (permisos de publicación, Desconectar, PTT interruptor, lista de participantes, E2EE inactivo).
 - No se modificaron versiones, dependencias, arquitectura, branding ni UI existente.
+- Repositorio publicado en `https://github.com/owenp19/sirenis-radio-app.git` (rama `main`, commit inicial `6acbd0f`, 802 archivos). El binario de LiveKit Server (55 MB), `.env`, `livekit.dev.yaml`, dependencias y artefactos de build quedan ignorados.
 
 ## 2026-12-06 — FASE 1.9: Compatibilidad de navegadores (Browserslist Angular 22)
 - Inspeccionados `apps/mobile/.browserslistrc`, `package.json`, `pnpm-lock.yaml` y `angular.json`; la única declaración de navegadores estaba en `.browserslistrc`.
