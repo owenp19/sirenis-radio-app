@@ -69,37 +69,37 @@ No cargar skills en cada paso ni repetir la carga durante la misma tarea.
 
 Cuando el usuario solicite:
 
-- Diseñar pantallas.
+- Dise?ar pantallas.
 - Mejorar interfaces.
 - Crear componentes visuales.
 - Revisar experiencia de usuario.
-- Mejorar navegación.
-- Diseñar dashboards.
-- Crear sistemas de diseño.
+- Mejorar navegaci?n.
+- Dise?ar dashboards.
+- Crear sistemas de dise?o.
 - Mejorar accesibilidad.
-- Optimizar interfaces móviles.
+- Optimizar interfaces m?viles.
 - Mejorar animaciones e interacciones.
 
-OpenCode debe activar:
+OpenCode debe activar primero con la herramienta nativa `skill`:
 
+- `project-memory`
+- `token-optimizer` (Super Token Saver del proyecto; ID can?nico)
 - `ui-ux-pro-max`
 
-También debe activar, cuando corresponda:
+Tambi?n debe activar, cuando corresponda:
 
 - `ionic-capacitor`
 - `senior-architect`
-- `project-memory`
-- `super-token-saver`
+- `angular-developer` (si hay implementaci?n Angular/Ionic)
 
-No cargar todos los skills en tareas que no involucren diseño.
+Reglas:
 
-No copiar todo el contenido del skill a AGENTS.md.
+- Ejecutar `skill("<id>")` y aplicar las instrucciones cargadas; no limitarse a mencionar el skill.
+- No cargar todos los skills en tareas que no involucren dise?o.
+- No copiar todo el contenido del skill a AGENTS.md.
+- Respetar identidad Sirenis Radio: `#002877`, Oswald/Poppins, Remix Icon, Ionic 9 + Angular 22, mobile-first.
 
-Utilizar la herramienta nativa de OpenCode para cargar el skill.
-
-No limitarse a mencionar su nombre.
-
-## Después de cambios importantes
+## Despu?s de cambios importantes
 - Actualizar la memoria afectada: `STATE`, `TASKS`, `DECISIONS`, `ERRORS` y `CHANGELOG` solo cuando corresponda; sin duplicados.
-- Registrar archivos modificados y verificación realizada.
+- Registrar archivos modificados y verificaci?n realizada.
 - No registrar operaciones menores ni secretos.

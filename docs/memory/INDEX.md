@@ -16,7 +16,7 @@
 - `docs/security/` — SECURE_STORAGE.md (almacenamiento seguro nativo).
 - `docs/livekit/` — POC_RESULTS.md, ANDROID_NATIVE.md, E2EE_VALIDATION.md (LiveKit/WebRTC/PTT).
 - `docs/deployment/` — LOCAL_LIVEKIT_SETUP.md (desarrollo local), SELF_HOSTED_PRODUCTION.md (equipo propio del hotel).
-- `design-system/sirenis-radio/` — sistema de diseño generado con UI/UX Pro Max (MASTER.md, páginas).
+- `design-system/sirenis-radio/MASTER.md` — fuente de verdad visual Sirenis Radio (FASE 2.0: tokens, tipografía, Remix Icon, componentes, accesibilidad, responsive).
 - `README.md` — descripción general y estado de fase.
 - `AGENTS.md` — reglas del proyecto y enrutamiento inteligente de skills.
 

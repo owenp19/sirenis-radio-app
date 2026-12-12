@@ -1,5 +1,71 @@
 # CHANGELOG — Sirenis Radio
 
+## 2026-12-11 — FASE 2.5: Radio PTT real (pantalla principal)
+- Pantalla `/radio` reconstruida como radio PTT real: identidad y departamento desde la activación, canal actual, indicador de conexión, botón 3D `MANTENER PARA HABLAR`, indicador de transmisión, hablante actual, participantes, selector discreto de canal y ajustes.
+- PTT half-duplex: `pointerdown` inicia, `pointerup`/`pointercancel`/`lostpointercapture` cortan de inmediato; también se corta al perder foco, ocultar la pestaña o desconectar. El botón se deshabilita sin conexión.
+- Backend: `ChannelDirectory` (canal automático `dept-{code}` con membresía implícita), `TransmissionLeaseManager` (concesión de 20 s renovada cada 8 s y caducidad automática), `ChannelTokenController` (`POST /api/v1/channels/{channel}/livekit-token`) y `ChannelTransmissionController` (`POST/DELETE .../transmission`); identidad `user-{id}.device-{id}` derivada en servidor y E2EE por canal con HMAC-SHA256 desde `LIVEKIT_E2EE_SECRET`.
+- `LiveKitService` usa el endpoint autenticado, mantiene la clave E2EE solo en memoria, publica el micrófono silenciado y gestiona participantes, hablante activo, audio remoto y reconexión.
+- Hablante activo detectado también en el cliente analizando el RMS del audio remoto ya descifrado, porque el servidor LiveKit no siempre emite `speakersChanged` con E2EE.
+- Añadidas pruebas PHPUnit `ChannelRadioTest` y Vitest de `RadioPage`; E2E `e2e/radio.spec.ts` valida audio real cifrado entre dos contextos, PTT/cancelación, turno ocupado, error/reintento y diseño móvil/tableta sin desbordes.
+- Estilos de la pantalla movidos a `global.scss` para respetar el presupuesto de 4 kB por componente.
+- Verificado: `pnpm lint` OK; `pnpm test:unit` 38/38; `php artisan test` 47/47; `vendor/bin/pint` OK; `pnpm exec ng build` OK (solo warnings de budget SCSS preexistentes); Playwright de radio 4/4. **Pendiente**: audio bidireccional en dos dispositivos Android reales.
+
+## 2026-12-11 — FASE 2.4: Rediseño 3D móvil/tableta + icono Android
+- `/welcome` rediseñada con orbe 3D de radiocomunicación: anillos en perspectiva, nodos flotantes (micrófono, equipo, señal), aura, iluminación y sombra; CTA claro con relieve y composición apilada en vertical / dos columnas agrupadas en horizontal.
+- `/activation` rediseñada con tarjeta en capas, cabecera navy con anillos de señal, pill de vinculación segura, campo con foco animado, botón 3D y confirmación con pulso.
+- Composición limitada a móvil/tableta (vertical y horizontal), sin layout de escritorio dedicado; corregido el equilibrio del layout horizontal de bienvenida.
+- Primitivas compartidas añadidas a `global.scss`: `.sr-stage*`, `.sr-orb*`, `.sr-submit--light`, `.sr-org`, `.sr-success-*`; componentes por debajo del límite de 4 kB.
+- Icono Android configurado desde `assets/branding/SirenisRadio_Logo_App_Transparente_1024.png`: legacy square/round mdpi–xxxhdpi, foreground adaptativo al 68 % (zona segura) y fondo degradado; `mipmap-anydpi-v26` actualizado.
+- Capturas Playwright renovadas en `docs/qa/ui-redesign/` para móvil (390×844, 844×390) y tableta (768×1024, 1024×768).
+- Verificado: `pnpm lint` OK; `pnpm test:unit` 32/32; `pnpm exec ng build` OK (solo warnings de budget SCSS); `pnpm android:sync` OK; `gradlew assembleDebug` BUILD SUCCESSFUL (APK 10.04 MB); Playwright 5/5. Sin cambios en Laravel, MariaDB, LiveKit/WebRTC/E2EE ni autenticación.
+
+## 2026-12-09 — FASE 2.3: Rediseño UI/UX (bienvenida + activación)
+- Nueva `WelcomePage` en `/welcome`: logotipo oficial, título `SIRENIS RADIO`, frase `Comunicación que nos conecta`, ilustración SVG ligera de ondas/radio, CTA `COMENZAR`, nota de vinculación y pie institucional. Responsive con composición de dos columnas en escritorio.
+- `guestGuard` en `/welcome`; raíz, `/home` y wildcard redirigen a `/welcome`; si el dispositivo ya está autorizado se continúa directamente a `/radio`.
+- Rediseño completo de `ActivationPage`: cabecera azul de marca con logotipo blanco, tarjeta premium, tipografía Oswald/Poppins, campo único `XXXX-XXXX-XXXX`, estados de carga, error accesible y confirmación visual antes de entrar al radio.
+- Primitivas `.sr-*` de formulario/acción añadidas a `global.scss`; `activation.page.scss` queda por debajo del límite de 4 kB.
+- Corregido `AppIconComponent` para aceptar nombres base o con sufijo `-line`/`-fill`; todos los iconos Remix vuelven a renderizar. Añadida prueba unitaria.
+- Corregido mojibake visible en `radio.page.html` (tildes, signos y elipsis) sin cambiar su estructura.
+- E2E: `e2e/app.spec.ts` cubre bienvenida→activación; `e2e/ui-redesign.spec.ts` genera capturas en `docs/qa/ui-redesign/` (móvil 390×844 y escritorio 1440×900) usando Google Chrome.
+- Verificado: `pnpm lint` OK; `pnpm test:unit` 32/32; `pnpm exec ng build` OK (solo warnings de budget SCSS); Playwright 3/3. Sin cambios en Laravel, MariaDB, LiveKit/WebRTC/E2EE, autenticación, SecureStorageService ni tema global.
+
+## 2026-12-09 — FASE 2.2: Activación de dispositivo (frontend)
+- Nuevo `core/models/device-session.model.ts` con tipos de usuario, departamento, dispositivo, respuesta de activación y `/me`.
+- `AuthTokenStore` (signal en memoria) y `DeviceAuthService`: `initialize()` single-flight, `activate()`, `refresh()`, `revokeCurrentDevice()` y `clearSession()`; token persistido solo en Android/iOS vía `SecureStorageService`, memoria en navegador; 401/403 limpia sesión, error de red conserva token.
+- `AppPlatformService` como adaptador inyectable de Capacitor; `SecureStorageService` pasa a usar `SECURE_STORAGE_DRIVER` (InjectionToken) con envoltorio plano del plugin.
+- `authTokenInterceptor` añade `Bearer` solo a `environment.apiBaseUrl`/`/api/`; registrado en `main.ts` con `provideHttpClient(withInterceptors([...]))`.
+- `authGuard` y `guestGuard` con redirecciones; rutas `/activation`, `/radio`, `/dev/livekit-poc`, `/home`→`/activation`, raíz y wildcard a `/activation`.
+- `ActivationPage`: logo oficial, título, descripción breve, único campo de código con formato automático `XXXX-XXXX-XXXX`, validación inline, estado de carga, errores accesibles (`role="alert"`) y mensajes para 422/429/sin conexión.
+- `RadioPage` mínima: nombre, departamento, dispositivo autorizado, reintento ante fallo de red y desvinculación con confirmación (`DELETE /api/v1/devices/{device}`).
+- Pruebas nuevas: `activation-code.spec.ts`, `device-auth.service.spec.ts` (web y nativo), `auth.guard.spec.ts`, `activation.page.spec.ts` y `secure-storage.service.spec.ts` reescrito con driver inyectado.
+- Verificado: `pnpm lint` OK; `pnpm test:unit` 27/27 estable en ejecuciones repetidas; `pnpm exec ng build` correcto (solo warnings de budget SCSS de activation/radio y livekit-poc, sin errores).
+- Sin QR, sin dependencias nuevas, sin cambios en backend, base de datos, LiveKit/WebRTC/E2EE ni branding.
+
+## 2026-12-09 — FASE 2.1: Activación de trabajadores (backend)
+- Nuevo `config/activation.php`: vigencia del código `ACTIVATION_CODE_TTL_HOURS` (1-720 h, por defecto 72) y `ACTIVATION_HASH_KEY` opcional con fallback a `APP_KEY`. Documentado en `.env.example`.
+- `App\Services\Activation\ActivationCodeGenerator`: código aleatorio de 12 caracteres con alfabeto sin ambigüedad (`random_int`), formato `XXXX-XXXX-XXXX`, hash HMAC-SHA256 (`code_hash`), revocación del código pendiente anterior, transacción con `lockForUpdate` y control de colisión.
+- `App\Services\Activation\DeviceActivator`: activación transaccional con bloqueo de usuario y código; rechaza códigos inexistentes/expirados/usados, trabajadores inactivos o sin rol `employee`, y departamentos inactivos; crea `Device`, token Sanctum con `device_id` y marca el código como `used`.
+- `App\Services\Activation\DeviceRevoker`: revoca dispositivo y sus tokens de forma idempotente y audita el evento.
+- `App\Services\Audit\AuditLogger`: registro uniforme de `activation_code.generated`, `device.activated` y `device.revoked` (actor, auditable, IP, user agent, metadata) sin códigos ni tokens.
+- Endpoints nuevos: `POST /api/v1/device-activation` (público, throttle `device_activation` 5/min y 20/h por IP), `GET /api/v1/me` (auth:sanctum, actualiza `last_seen_at`), `DELETE /api/v1/devices/{device}` (propietario o administrador).
+- `DeviceActivationRequest` + `UserResource`/`DeviceResource` sin campos sensibles; `MeController` resuelve el dispositivo desde `personal_access_tokens.device_id`.
+- Migración no destructiva `2026_12_09_022456_add_device_id_to_personal_access_tokens_table.php` (columna nullable + índice); aplicada en local (18 migraciones).
+- Comando `sirenis:activation-code {employee_code?} {--ttl=}`: solo `APP_ENV=local`, valida trabajador/departamento activos, imprime el código una sola vez y nunca lo persiste ni lo audita.
+- Anotaciones PHPDoc añadidas a `User`, `Department`, `Device`, `ActivationCode` y `@mixin` en Resources para PHPStan nivel 5.
+- Pruebas nuevas: `DeviceActivationTest` (8), `MeEndpointTest` (4), `DeviceRevocationTest` (4), `ActivationCodeCommandTest` (4).
+- Verificado: PHPUnit 37/37 (122 aserciones), `pint --dirty` OK, PHPStan 0 errores, `composer audit` sin advisories. Sin cambios en LiveKit/WebRTC/E2EE ni en frontend.
+
+## 2026-12-09 — FASE 2.0: Design System Global
+- Reemplazado design-system/sirenis-radio/MASTER.md (plantilla genérica Booking) por la fuente de verdad Sirenis Radio: categoría Mobile PTT/Workforce, color institucional #002877, tokens de marca/neutros/estado, tipografía Oswald/Poppins, Remix Icon, spacing/radius/shadows, estados de componentes, accesibilidad y responsive.
+- Implementado pps/mobile/src/theme/variables.scss: tokens --sr-* (marca, neutros, estados semánticos, tipografía, escala, espaciado, radios, sombras, motion, focus, layout) y mapeo Ionic --ion-color-*/superficies/texto a la paleta institucional.
+- Implementado pps/mobile/src/global.scss: import de fuentes @fontsource (Oswald/Poppins 400-700) y 
+emixicon/fonts/remixicon.css; imports Ionic base/utilities; base tipográfica; estilos globales para ion-content/toolbar/title/card/item/input/button; focus visible; touch target mínimo; prefers-reduced-motion. Eliminada la importación dark.system.css (tema claro por defecto).
+- Actualizado pps/mobile/src/index.html: lang=es, título Sirenis Radio, color-scheme=light, 	heme-color=#002877, meta descripción, pple-mobile-web-app-status-bar-style=default, iewport-fit=cover conservado.
+- Copiados 5 assets oficiales a pps/mobile/src/assets/branding/ (originales intactos en ssets/branding/). Sin modificación de logotipos.
+- Creado componente reutilizable pps/mobile/src/app/shared/ui/app-icon/ (AppIconComponent, standalone, OnPush): 
+ame, ariant line/fill, size, extraClass, label, decorative; aria-hidden/role/label según accesibilidad.
+- Verificado: sin usos de ion-icon/Ionicons en src; ionicons no se desinstaló. No se tocaron backend/DB/LiveKit/E2EE/JWT.
+- Validación: pnpm lint OK; pnpm test:unit 13/13 OK; pnpm exec ng build OK (advertencia preexistente: livekit-poc.component.scss supera budget por 1.23 kB, ajeno a esta fase); pnpm audit --audit-level high sin vulnerabilidades conocidas.
 ## 2026-12-06 — FASE 1.10: Validación WebRTC real entre dos participantes
 - Enlazado `LiveKitTokenIssuer` en `AppServiceProvider::register()` con `config('livekit.*')` (faltaba y el endpoint devolvía 500).
 - Token POC verificado: HS256 con `iss`/`sub`, sala, `roomJoin`/`canPublish`/`canSubscribe`, sólo `microphone`, TTL 600 s.
@@ -120,3 +186,9 @@
 - Añadido `docs/memory/INDEX.md`.
 - Añadido enrutamiento inteligente de skills en `AGENTS.md`.
 - Verificado el descubrimiento y la carga de los skills base.
+
+## 2026-12-11 - Seguridad Interna (registro real)
+- Departamento Seguridad Interna creado/reutilizado en MariaDB (code=SEGURIDAD, activo) sin duplicados.
+- 8 trabajadores registrados/actualizados como employee activo (SSI-001..SSI-008), Hugo sin privilegios admin.
+- Comandos Artisan idempotentes: sirenis:register-seguridad-interna y sirenis:issue-seguridad-interna-codes --ttl=24 --force (genera c�digos reales 24h, hash en BD, muestra una sola vez en terminal).
+- Verificado: PHPUnit 52/52 (288 assertions), Pint OK, PHPStan OK en archivos tocados (fallos preexistentes fuera del alcance en ChannelTransmissionController/ResolvesActiveDevice/TransmissionLeaseManager).

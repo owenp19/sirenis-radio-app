@@ -1,0 +1,112 @@
+<ion-content [fullscreen]="true">
+  <main class="activation sr-stage">
+    <div class="sr-stage-grid" aria-hidden="true"></div>
+
+    <section class="activation-card sr-stage-body" aria-labelledby="activation-title">
+      <header class="card-head">
+        <svg class="head-signal" viewBox="0 0 460 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="418" cy="12" r="104" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.5" />
+          <circle cx="418" cy="12" r="66" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="1.5" />
+          <circle cx="418" cy="12" r="30" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="1.5" />
+          <circle cx="24" cy="156" r="70" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1.5" />
+          <path
+            d="M318 168c0-44 26-70 70-70"
+            fill="none"
+            stroke="rgba(255,255,255,.30)"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+          <path
+            d="M348 168c0-24 14-38 38-38"
+            fill="none"
+            stroke="rgba(255,255,255,.18)"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <span class="head-aura" aria-hidden="true"></span>
+
+        <img
+          class="card-logo"
+          src="assets/branding/Sirenis_Radio_Logotipo_Blanco_Transparente.png"
+          alt="Sirenis Radio"
+        />
+
+        <span class="secure-pill">
+          <app-icon name="shield-check-line" [size]="15" />
+          Vinculación segura
+        </span>
+      </header>
+
+      <div class="card-body">
+        <h1 id="activation-title" class="activation-title">Activar mi radio</h1>
+        <p class="activation-lede">
+          Introduce el código que te entregó tu supervisor. Solo necesitas este código para vincular este dispositivo.
+        </p>
+
+        @if (activated()) {
+        <div class="sr-success-panel" role="status" aria-live="polite">
+          <span class="sr-success-badge">
+            <span class="sr-success-ring" aria-hidden="true"></span>
+            <app-icon name="checkbox-circle-fill" variant="fill" [size]="42" />
+          </span>
+          <p class="sr-success-title">Dispositivo activado</p>
+          <p class="sr-success-text">Abriendo tu radio…</p>
+        </div>
+        } @else {
+        <form class="activation-form" novalidate (submit)="submit($event)">
+          <label class="sr-field-label" for="activation-code">Código de activación</label>
+
+          <div class="sr-input-control" [class.is-invalid]="hasError()">
+            <app-icon name="lock-2-line" [size]="20" extraClass="sr-input-icon" />
+            <input
+              id="activation-code"
+              class="sr-input"
+              type="text"
+              name="activation-code"
+              inputmode="text"
+              autocomplete="one-time-code"
+              autocapitalize="characters"
+              spellcheck="false"
+              enterkeyhint="done"
+              placeholder="XXXX-XXXX-XXXX"
+              maxlength="14"
+              [value]="code()"
+              [attr.aria-invalid]="hasError()"
+              aria-describedby="activation-hint activation-error"
+              (input)="onCodeInput($event)"
+            />
+          </div>
+
+          <p id="activation-hint" class="sr-field-hint">Código de 12 caracteres, sin espacios.</p>
+
+          @if (errorMessage(); as message) {
+          <p id="activation-error" class="sr-form-error" role="alert">
+            <app-icon name="error-warning-line" [size]="18" />
+            <span>{{ message }}</span>
+          </p>
+          }
+
+          <button type="submit" class="sr-submit" [disabled]="submitting()" [attr.aria-busy]="submitting()">
+            @if (submitting()) {
+            <span class="sr-spinner" aria-hidden="true"></span>
+            <span>ACTIVANDO…</span>
+            } @else {
+            <span>ACTIVAR DISPOSITIVO</span>
+            <app-icon name="arrow-right-line" [size]="20" />
+            }
+          </button>
+        </form>
+        }
+
+        <p class="activation-foot">
+          <app-icon name="shield-check-line" [size]="18" />
+          <span>El código se usa una sola vez.</span>
+        </p>
+      </div>
+    </section>
+
+    <p class="sr-org sr-stage-body">Grand Sirenis San Andrés Islas</p>
+  </main>
+</ion-content>

@@ -1,214 +1,162 @@
-# Design System Master File
+# Sirenis Radio — Design System Master
 
-> **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
-> If that file exists, its rules **override** this Master file.
-> If not, strictly follow the rules below.
-
----
-
-**Project:** Sirenis Radio
-**Generated:** 2026-12-06 10:49:31
-**Category:** Booking & Appointment App
+> **Source of truth.** Any new screen/component must follow this file.
+> If a page needs an exception, document it in `design-system/sirenis-radio/pages/<page>.md` with justification.
 
 ---
 
-## Global Rules
+## 1. Identity
 
-### Color Palette
+- **Product:** Sirenis Radio
+- **Category:** Mobile Push-to-Talk Radio / Workforce Communication
+- **Organization:** Grand Sirenis San Andrés Islas
+- **Platform:** Android-first (Ionic 9 / Angular 22 / Capacitor 9), responsive to desktop web
+- **Visual intent:** professional, trustworthy, technological, safe, fast, simple
+- **Not:** ERP/dashboard-admin aesthetic, decorative gradients, playful consumer chat UI
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#0284C7` | `--color-primary` |
-| On Primary | `#000000` | `--color-on-primary` |
-| Secondary | `#0EA5E9` | `--color-secondary` |
-| On Secondary | `#000000` | `--color-on-secondary` |
-| Accent/CTA | `#059669` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#F0F9FF` | `--color-background` |
-| Foreground | `#0F172A` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#0F172A` | `--color-card-foreground` |
-| Muted | `#EFF7FB` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#E0F0F8` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#0284C7` | `--color-ring` |
+The official logo is the identity source. Do not alter shapes, proportions, typography, mermaid isotipo, stars, or original colors.
 
-**Color Notes:** Calendar blue + available green
+## 2. Color Tokens
 
-### Typography
-
-- **Heading Font:** Inter
-- **Body Font:** Playfair Display
-- **Mood:** bold typography, editorial, poster, near-black, vermillion, luxury, type-as-hero, manifesto, high-contrast
-- **Google Fonts:** [Inter + Playfair Display](https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400&family=Playfair+Display:ital@1)
-
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400&family=Playfair+Display:ital@1&display=swap');
-```
-
-### Spacing Variables
+### Brand (primary reference: logo blue `#002877`)
 
 | Token | Value | Usage |
-|-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight gaps |
-| `--space-sm` | `8px` / `0.5rem` | Icon gaps, inline spacing |
-| `--space-md` | `16px` / `1rem` | Standard padding |
-| `--space-lg` | `24px` / `1.5rem` | Section padding |
-| `--space-xl` | `32px` / `2rem` | Large gaps |
-| `--space-2xl` | `48px` / `3rem` | Section margins |
-| `--space-3xl` | `64px` / `4rem` | Hero padding |
+|---|---|---|
+| `--sr-brand` | `#002877` | Primary actions, active nav, key headings accents, links, focus |
+| `--sr-brand-rgb` | `0, 40, 119` | RGBA compositions |
+| `--sr-brand-hover` | `#00388A` | Hover/raised state for primary controls |
+| `--sr-brand-pressed` | `#001A4D` | Pressed/active state |
+| `--sr-brand-soft` | `#EAF0FA` | Soft brand tint for selected backgrounds/chips |
+| `--sr-brand-contrast` | `#FFFFFF` | Text/icon on brand surfaces |
 
-### Shadow Depths
+### Neutrals
 
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+| Token | Value | Usage |
+|---|---|---|
+| `--sr-background` | `#F5F7FB` | App background |
+| `--sr-surface` | `#FFFFFF` | Cards, toolbars, inputs, sheets |
+| `--sr-surface-muted` | `#EEF2F7` | Muted blocks, disabled surfaces |
+| `--sr-text` | `#14213D` | Primary text |
+| `--sr-text-muted` | `#64748B` | Secondary text, placeholders |
+| `--sr-border` | `#DCE4EF` | Borders/dividers |
 
----
+### Semantic status (never primary brand CTA)
 
-## Component Specs
+| Token | Value | Usage |
+|---|---|---|
+| `--sr-status-online` | `#16803D` | Online/available |
+| `--sr-status-transmitting` | `#C62828` | Live transmission / destructive action |
+| `--sr-status-warning` | `#A15C00` | Warning/attention |
+| `--sr-status-offline` | `#64748B` | Offline/inactive |
 
-### Buttons
+### Color rules
+- `#002877` is the only primary brand reference. No cyan substitution. No emerald CTA.
+- No decorative gradients. No simultaneous multi-color accents.
+- Status colors communicate state only; do not use as brand decoration.
+- Light theme is default. No OS dark auto-theme. Future dark mode requires its own validated token set.
+- Contrast: WCAG AA minimum (4.5:1 normal text, 3:1 large text/UI components).
 
-```css
-/* Primary Button */
-.btn-primary {
-  background: #059669;
-  color: white;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
+## 3. Typography
 
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
+Self-hosted via `@fontsource` (no Google Fonts CDN). Declared in `src/global.scss`.
 
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #0284C7;
-  border: 2px solid #0284C7;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
+| Token | Value |
+|---|---|
+| `--sr-font-heading` | `'Oswald', 'Arial Narrow', Impact, sans-serif` |
+| `--sr-font-body` | `'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` |
+
+### Usage
+- **Oswald (400/500/600/700):** main titles, screen headers, section names, key indicators. Short labels only.
+- **Poppins (400/500/600/700):** body, descriptions, buttons, forms, labels, navigation, messages, participant info.
+
+### Rules
+- No Oswald for long paragraphs.
+- No all-caps for everything; use case intentionally (labels may be uppercase only when short and needed).
+- Base body size 16px; keep readable line-height (~1.6 for body).
+- Type scale: 12/14/16/18/20/24/30/36 (`--sr-text-xs`..`--sr-text-3xl`).
+
+## 4. Iconography — Remix Icon
+
+- **Library:** Remix Icon (`remixicon`, class-based `ri-*`). Imported globally in `src/global.scss`.
+- **Only UI icon library.** No Ionicons in new components. No Lucide/Font Awesome/Material Symbols/emojis as icons.
+- **Style:** line icons by default; `fill` for active/selected state when it improves clarity.
+- **Component:** `src/app/shared/ui/app-icon/` (`AppIconComponent`, selector `app-icon`).
+  - Inputs: `name` (required, no `ri-` prefix), `variant` (`line`|`fill`, default `line`), `size` (px, default 24), `extraClass`, `label`, `decorative` (default `true`).
+  - Decorative icons: `aria-hidden="true"`.
+  - Meaningful/icon-only controls: set `decorative="false"` and provide `label`; the button/control must also have an accessible name.
+- **Ionicons:** not used by current UI; keep package only if a dependency requires it (verify before removal).
+
+## 5. Spacing & Layout
+
+Spacing scale (4px base): `4 / 8 / 12 / 16 / 24 / 32 / 40 / 48 / 64` (`--sr-space-1..16`).
+
+| Radius token | Value | Use |
+|---|---:|---|
+| `--sr-radius-sm` | 8px | chips, small inputs |
+| `--sr-radius-md` | 12px | buttons, inputs |
+| `--sr-radius-lg` | 16px | cards, panels |
+| `--sr-radius-xl` | 20px | featured containers |
+| `--sr-radius-pill` | 999px | pills/badges only when needed |
+
+Shadows (discrete, no neumorphism/glassmorphism excess): `--sr-shadow-sm/md/lg`.
+
+Layout rules:
+- Mobile-first. Max content width `--sr-content-max: 1120px` for large screens.
+- Respect safe areas (`viewport-fit=cover` kept). No accidental horizontal scroll.
+- Touch targets >= 48x48dp; PTT (future) must be substantially larger.
+
+## 6. Components & States
+
+### Buttons (Ionic `ion-button`, global tokens)
+- Primary (solid): brand fill, white text. Hover `--sr-brand-hover`, pressed `--sr-brand-pressed`.
+- Secondary (outline): brand border/text, transparent fill.
+- Tertiary (clear): brand text, no border.
+- Disabled: reduced opacity, no pointer ambiguity.
+- Focus: visible 2px brand outline + soft ring.
+- Min height 48px, radius 12px, no uppercase transform, Poppins 600.
+
+### Inputs (`ion-input/textarea/select/item`)
+- Surface white, border `--sr-border`, text `--sr-text`, placeholder muted.
+- Focus highlight brand; clear focus ring.
+- Min touch height 48px.
 
 ### Cards
+- White surface, 1px border, radius 16px, small shadow. No heavy elevation.
 
-```css
-.card {
-  background: #F0F9FF;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
+### Status indicators
+- Use semantic status tokens + label text/icon; never color-only meaning.
+- Transmitting state is critical: red semantic + explicit label.
 
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
+## 7. Motion & Interaction
 
-### Inputs
+- Durations: 150–200ms (`--sr-duration-fast/base`), easing `--sr-ease`.
+- Use motion only for feedback/state change (button press, focus, state transitions).
+- Respect `prefers-reduced-motion: reduce` (disable non-essential animation/transition).
+- No decorative parallax/bouncy effects.
 
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
+## 8. Accessibility
 
-.input:focus {
-  border-color: #0284C7;
-  outline: none;
-  box-shadow: 0 0 0 3px #0284C720;
-}
-```
+- WCAG AA contrast minimum.
+- Visible keyboard focus (`:focus-visible`).
+- Icon-only controls require accessible name.
+- Decorative icons hidden from assistive tech.
+- Labels/hints/errors must be clear; do not rely on color alone.
+- Touch targets >= 48dp.
+- Support dynamic text/layout without horizontal overflow.
 
-### Modals
+## 9. Responsive
 
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
+Validate at: 360, 375, 390, 430, 768, 1024, 1440 px.
+- 360–430: single-column mobile layout, bottom-safe spacing.
+- 768+: increase gutters, keep content readable.
+- 1024+: constrain content width; avoid stretched forms.
 
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
+## 10. Implementation (Ionic/Angular)
 
----
+- Tokens: `apps/mobile/src/theme/variables.scss` (`:root` + Ionic `--ion-*` mapping).
+- Global styles/fonts/icons: `apps/mobile/src/global.scss`.
+- App metadata/theme color: `apps/mobile/src/index.html`.
+- Assets: `apps/mobile/src/assets/branding/` (copied from `assets/branding/`, originals untouched).
+- Icon component: `apps/mobile/src/app/shared/ui/app-icon/`.
 
-## Style Guidelines
-
-**Style:** Soft UI Evolution
-
-**Keywords:** Evolved soft UI, better contrast, modern aesthetics, subtle depth, accessibility-focused, improved shadows, hybrid
-
-**Best For:** Modern enterprise apps, SaaS platforms, health/wellness, modern business tools, professional, hybrid
-
-**Key Effects:** Improved shadows (softer than flat, clearer than neumorphism), modern (200-300ms), focus visible, measured contrast targets
-
-### Page Pattern
-
-**Pattern Name:** Funnel (3-Step Conversion)
-
-- **Conversion Strategy:** Progressive disclosure. Show only essential info per step. Use progress indicators. Multiple CTAs.
-- **CTA Placement:** Each step: mini-CTA. Final: main CTA
-- **Section Order:** Hero > Step 1 (problem) > Step 2 (solution) > Step 3 (action) > CTA progression
-
----
-
-## Anti-Patterns (Do NOT Use)
-
-- ❌ Complex shadows
-- ❌ 3D effects
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
-
----
-
-## Pre-Delivery Checklist
-
-Before delivering any UI code, verify:
-
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
-- [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
-- [ ] No horizontal scroll on mobile
+Do not reintroduce `dark.system.css`. Do not add icon libraries. Do not use CDN fonts.

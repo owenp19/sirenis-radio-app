@@ -1,11 +1,29 @@
-import { Injectable } from '@angular/core';
-import { Capacitor } from '@capacitor/core';
+﻿import { Injectable, InjectionToken, inject } from '@angular/core';
 import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
+import type { SecureStoragePluginPlugin } from 'capacitor-secure-storage-plugin';
+
+import { AppPlatformService } from '../platform/app-platform.service';
+
+/**
+ * Contrato mÃ­nimo del plugin nativo que usa el servicio.
+ * Se expone como token para poder sustituirlo en pruebas sin tocar el plugin real.
+ */
+export type SecureStorageDriver = Pick<SecureStoragePluginPlugin, 'get' | 'set' | 'remove' | 'clear'>;
+
+export const SECURE_STORAGE_DRIVER = new InjectionToken<SecureStorageDriver>('SecureStorageDriver', {
+  providedIn: 'root',
+  factory: (): SecureStorageDriver => ({
+    get: (options) => SecureStoragePlugin.get(options),
+    set: (options) => SecureStoragePlugin.set(options),
+    remove: (options) => SecureStoragePlugin.remove(options),
+    clear: () => SecureStoragePlugin.clear(),
+  }),
+});
 
 /**
  * Servicio de almacenamiento seguro nativo.
  *
- * Reglas críticas:
+ * Reglas crÃ­ticas:
  * - Solo permite almacenamiento en plataformas nativas (Android Keystore / iOS Keychain).
  * - Rechaza operaciones sensibles en navegador web.
  * - Nunca usa LocalStorage ni Preferences para secretos/tokens.
@@ -14,11 +32,9 @@ import { SecureStoragePlugin } from 'capacitor-secure-storage-plugin';
  */
 @Injectable({ providedIn: 'root' })
 export class SecureStorageService {
-  private readonly isNative: boolean;
-
-  constructor() {
-    this.isNative = Capacitor.isNativePlatform();
-  }
+  private readonly platform = inject(AppPlatformService);
+  private readonly driver = inject(SECURE_STORAGE_DRIVER);
+  private readonly isNative = this.platform.isNative();
 
   /**
    * Almacena un valor cifrado de forma nativa.
@@ -26,11 +42,11 @@ export class SecureStorageService {
    */
   async set(key: string, value: string): Promise<void> {
     if (!this.isNative) {
-      throw new Error('SecureStorage solo está disponible en plataformas nativas (Android/iOS).');
+      throw new Error('SecureStorage solo estÃ¡ disponible en plataformas nativas (Android/iOS).');
     }
 
     try {
-      await SecureStoragePlugin.set({ key, value });
+      await this.driver.set({ key, value });
     } catch (error) {
       throw new Error(
         `Error guardando en almacenamiento seguro: ${error instanceof Error ? error.message : String(error)}`,
@@ -45,11 +61,11 @@ export class SecureStorageService {
    */
   async get(key: string): Promise<string | null> {
     if (!this.isNative) {
-      throw new Error('SecureStorage solo está disponible en plataformas nativas (Android/iOS).');
+      throw new Error('SecureStorage solo estÃ¡ disponible en plataformas nativas (Android/iOS).');
     }
 
     try {
-      const result = await SecureStoragePlugin.get({ key });
+      const result = await this.driver.get({ key });
       return result.value ?? null;
     } catch (error) {
       throw new Error(
@@ -65,11 +81,11 @@ export class SecureStorageService {
    */
   async remove(key: string): Promise<void> {
     if (!this.isNative) {
-      throw new Error('SecureStorage solo está disponible en plataformas nativas (Android/iOS).');
+      throw new Error('SecureStorage solo estÃ¡ disponible en plataformas nativas (Android/iOS).');
     }
 
     try {
-      await SecureStoragePlugin.remove({ key });
+      await this.driver.remove({ key });
     } catch (error) {
       throw new Error(
         `Error eliminando del almacenamiento seguro: ${error instanceof Error ? error.message : String(error)}`,
@@ -84,11 +100,11 @@ export class SecureStorageService {
    */
   async clear(): Promise<void> {
     if (!this.isNative) {
-      throw new Error('SecureStorage solo está disponible en plataformas nativas (Android/iOS).');
+      throw new Error('SecureStorage solo estÃ¡ disponible en plataformas nativas (Android/iOS).');
     }
 
     try {
-      await SecureStoragePlugin.clear();
+      await this.driver.clear();
     } catch (error) {
       throw new Error(
         `Error limpiando el almacenamiento seguro: ${error instanceof Error ? error.message : String(error)}`,

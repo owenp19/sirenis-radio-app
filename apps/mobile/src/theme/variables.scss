@@ -1,2 +1,155 @@
-// For information on how to create your own theme, please refer to:
-// https://ionicframework.com/docs/theming/
+/*
+ * Sirenis Radio — Global Design Tokens
+ * Source of truth for visual identity. Keep aligned with design-system/sirenis-radio/MASTER.md.
+ * Theme: light (default). Dark mode is intentionally not auto-enabled.
+ */
+
+:root {
+  /* Brand */
+  --sr-brand: #002877;
+  --sr-brand-rgb: 0, 40, 119;
+  --sr-brand-hover: #00388a;
+  --sr-brand-pressed: #001a4d;
+  --sr-brand-soft: #eaf0fa;
+  --sr-brand-contrast: #ffffff;
+
+  /* Neutrals */
+  --sr-background: #f5f7fb;
+  --sr-surface: #ffffff;
+  --sr-surface-muted: #eef2f7;
+  --sr-text: #14213d;
+  --sr-text-muted: #64748b;
+  --sr-border: #dce4ef;
+
+  /* Semantic status (never used as primary brand CTAs) */
+  --sr-status-online: #16803d;
+  --sr-status-transmitting: #c62828;
+  --sr-status-warning: #a15c00;
+  --sr-status-offline: #64748b;
+
+  /* Typography */
+  --sr-font-heading: 'Oswald', 'Arial Narrow', Impact, sans-serif;
+  --sr-font-body: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Type scale */
+  --sr-text-xs: 0.75rem; /* 12 */
+  --sr-text-sm: 0.875rem; /* 14 */
+  --sr-text-base: 1rem; /* 16 */
+  --sr-text-md: 1.125rem; /* 18 */
+  --sr-text-lg: 1.25rem; /* 20 */
+  --sr-text-xl: 1.5rem; /* 24 */
+  --sr-text-2xl: 1.875rem; /* 30 */
+  --sr-text-3xl: 2.25rem; /* 36 */
+
+  /* Spacing scale */
+  --sr-space-1: 4px;
+  --sr-space-2: 8px;
+  --sr-space-3: 12px;
+  --sr-space-4: 16px;
+  --sr-space-6: 24px;
+  --sr-space-8: 32px;
+  --sr-space-10: 40px;
+  --sr-space-12: 48px;
+  --sr-space-16: 64px;
+
+  /* Radii */
+  --sr-radius-sm: 8px;
+  --sr-radius-md: 12px;
+  --sr-radius-lg: 16px;
+  --sr-radius-xl: 20px;
+  --sr-radius-pill: 999px;
+
+  /* Shadows (discrete) */
+  --sr-shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.06);
+  --sr-shadow-md: 0 4px 10px rgba(20, 33, 61, 0.08);
+  --sr-shadow-lg: 0 8px 20px rgba(20, 33, 61, 0.1);
+
+  /* Motion */
+  --sr-duration-fast: 150ms;
+  --sr-duration-base: 200ms;
+  --sr-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Focus */
+  --sr-focus-ring: 0 0 0 3px rgba(0, 40, 119, 0.22);
+
+  /* Layout */
+  --sr-touch-target: 48px;
+  --sr-content-max: 1120px;
+
+  /* Ionic color mapping (primary = institutional blue) */
+  --ion-color-primary: #002877;
+  --ion-color-primary-rgb: 0, 40, 119;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #002369;
+  --ion-color-primary-tint: #1a3e85;
+
+  --ion-color-secondary: #00388a;
+  --ion-color-secondary-rgb: 0, 56, 138;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #003179;
+  --ion-color-secondary-tint: #1a4c96;
+
+  --ion-color-tertiary: #4a6fa5;
+  --ion-color-tertiary-rgb: 74, 111, 165;
+  --ion-color-tertiary-contrast: #ffffff;
+  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+  --ion-color-tertiary-shade: #416291;
+  --ion-color-tertiary-tint: #5c7dae;
+
+  --ion-color-success: #16803d;
+  --ion-color-success-rgb: 22, 128, 61;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #137136;
+  --ion-color-success-tint: #2d8d50;
+
+  --ion-color-warning: #a15c00;
+  --ion-color-warning-rgb: 161, 92, 0;
+  --ion-color-warning-contrast: #ffffff;
+  --ion-color-warning-contrast-rgb: 255, 255, 255;
+  --ion-color-warning-shade: #8e5100;
+  --ion-color-warning-tint: #aa6c1a;
+
+  --ion-color-danger: #c62828;
+  --ion-color-danger-rgb: 198, 40, 40;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #ae2323;
+  --ion-color-danger-tint: #cc3e3e;
+
+  --ion-color-dark: #14213d;
+  --ion-color-dark-rgb: 20, 33, 61;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #121d36;
+  --ion-color-dark-tint: #2c3750;
+
+  --ion-color-medium: #64748b;
+  --ion-color-medium-rgb: 100, 116, 139;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #58667a;
+  --ion-color-medium-tint: #748297;
+
+  --ion-color-light: #eef2f7;
+  --ion-color-light-rgb: 238, 242, 247;
+  --ion-color-light-contrast: #14213d;
+  --ion-color-light-contrast-rgb: 20, 33, 61;
+  --ion-color-light-shade: #d1d5d9;
+  --ion-color-light-tint: #f0f3f8;
+
+  /* Ionic app surfaces & text */
+  --ion-background-color: #f5f7fb;
+  --ion-background-color-rgb: 245, 247, 251;
+  --ion-text-color: #14213d;
+  --ion-text-color-rgb: 20, 33, 61;
+  --ion-font-family: var(--sr-font-body);
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+  --ion-toolbar-background: #ffffff;
+  --ion-toolbar-color: #14213d;
+  --ion-border-color: #dce4ef;
+  --ion-placeholder-color: #64748b;
+}

@@ -23,6 +23,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Clave E2EE de los canales
+    |--------------------------------------------------------------------------
+    |
+    | Secreto del servidor usado para derivar una clave compartida por canal.
+    | Si está vacío, LiveKit funciona sin E2EE. La clave derivada solo se envía
+    | al dispositivo autenticado y nunca se persiste en el cliente.
+    |
+    */
+
+    'e2ee_secret' => env('LIVEKIT_E2EE_SECRET', ''),
+
+    /*
+    |--------------------------------------------------------------------------
     | POC de LiveKit (desarrollo local)
     |--------------------------------------------------------------------------
     |

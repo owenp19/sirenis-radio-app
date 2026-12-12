@@ -1,0 +1,247 @@
+:host {
+  display: block;
+}
+
+.activation {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 18px);
+  font-family: var(--sr-font-body);
+}
+
+/* ---------- Tarjeta ---------- */
+
+.activation-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  overflow: hidden;
+  background: var(--sr-surface);
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 26px;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 60%) inset,
+    0 30px 60px rgb(0 6 28 / 45%),
+    0 0 0 1px rgb(0 8 32 / 30%);
+  animation: card-in 560ms var(--sr-ease) both;
+}
+
+.activation-card::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 10%) inset;
+  content: '';
+  pointer-events: none;
+}
+
+/* ---------- Cabecera de marca ---------- */
+
+.card-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 158px;
+  padding: 22px 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(95% 90% at 50% -20%, #1e52ad 0%, transparent 62%),
+    linear-gradient(168deg, #002f8c 0%, #002877 52%, #001743 100%);
+}
+
+.head-signal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.head-aura {
+  position: absolute;
+  top: 12%;
+  width: 62%;
+  height: 76%;
+  background: radial-gradient(ellipse at center, rgb(255 255 255 / 20%), transparent 68%);
+  filter: blur(10px);
+}
+
+.card-logo {
+  position: relative;
+  width: min(190px, 54vw);
+  height: auto;
+  filter: drop-shadow(0 8px 18px rgb(0 6 28 / 45%));
+}
+
+.secure-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  color: #eaf2ff;
+  background: rgb(255 255 255 / 12%);
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: var(--sr-radius-pill);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 22%) inset;
+  font-size: var(--sr-text-xs);
+  font-weight: 500;
+}
+
+.secure-pill app-icon {
+  color: #6fe0a0;
+}
+
+/* ---------- Formulario ---------- */
+
+.card-body {
+  padding: 24px;
+}
+
+.activation-title {
+  margin: 0;
+  font-family: var(--sr-font-heading);
+  font-size: clamp(1.9rem, 8.4vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+.activation-lede {
+  margin: 8px 0 0;
+  color: var(--sr-text-muted);
+  font-size: var(--sr-text-sm);
+  line-height: 1.55;
+}
+
+.activation-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ---------- Confirmación ---------- */
+
+.activation-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  color: var(--sr-text-muted);
+  font-size: var(--sr-text-xs);
+  text-align: center;
+}
+
+.activation-foot app-icon {
+  color: var(--sr-status-online);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) rotateX(9deg) scale(0.975);
+  }
+}
+
+/* ---------- Tabletas ---------- */
+
+@media (min-width: 700px) {
+  .activation {
+    padding-inline: 32px;
+  }
+
+  .activation-card {
+    max-width: 520px;
+  }
+
+  .card-head {
+    min-height: 184px;
+    padding: 28px;
+  }
+
+  .card-logo {
+    width: 220px;
+  }
+
+  .card-body {
+    padding: 32px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 620px) {
+  .activation {
+    padding: 8px 18px;
+  }
+
+  .activation-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    max-width: 760px;
+    max-height: calc(100dvh - 16px);
+  }
+
+  .card-head {
+    min-height: 100%;
+    padding: 20px;
+  }
+
+  .card-logo {
+    width: 160px;
+  }
+
+  .card-body {
+    padding: 16px 24px;
+    overflow-y: auto;
+  }
+
+  .activation-title {
+    font-size: 1.6rem;
+  }
+
+  .activation-lede {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .activation-form {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .activation-form .sr-input-control {
+    min-height: 56px;
+  }
+
+  .activation-form .sr-input {
+    min-height: 54px;
+    font-size: 1rem;
+  }
+
+  .activation-form .sr-submit {
+    min-height: 52px;
+  }
+
+  .activation-foot {
+    margin-top: 10px;
+  }
+
+  .sr-org {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .activation-card {
+    animation: none;
+  }
+}

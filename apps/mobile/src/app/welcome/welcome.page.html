@@ -1,0 +1,66 @@
+<ion-content [fullscreen]="true">
+  <main class="welcome sr-stage">
+    <div class="sr-stage-grid" aria-hidden="true"></div>
+
+    <header class="brand sr-stage-body">
+      <img
+        class="brand-logo"
+        src="assets/branding/Sirenis_Radio_Logotipo_Blanco_Transparente.png"
+        alt="Sirenis Radio"
+      />
+    </header>
+
+    <section class="hero sr-stage-body" aria-labelledby="welcome-title">
+      <div class="stage" aria-hidden="true">
+        <span class="sr-aura"></span>
+
+        <div class="sr-orb">
+          <span class="sr-orb-ring sr-orb-ring--back"></span>
+          <span class="sr-orb-ring sr-orb-ring--front"></span>
+          <span class="sr-orb-plate"></span>
+
+          <span class="sr-orb-core">
+            <app-icon name="radio-line" [size]="44" />
+          </span>
+
+          <span class="sr-orb-node sr-orb-node--mic">
+            <app-icon name="mic-fill" [size]="19" />
+          </span>
+          <span class="sr-orb-node sr-orb-node--team">
+            <app-icon name="team-fill" [size]="19" />
+          </span>
+          <span class="sr-orb-node sr-orb-node--tower">
+            <app-icon name="signal-tower-line" [size]="18" />
+          </span>
+        </div>
+
+        <span class="sr-orb-shadow"></span>
+      </div>
+
+      <div class="copy">
+        <p class="eyebrow">Radiocomunicación institucional</p>
+        <h1 id="welcome-title" class="title">Sirenis Radio</h1>
+        <p class="tagline">Comunicación que nos conecta</p>
+        <p class="lede">
+          La radio digital de Grand Sirenis San Andrés Islas. Comunicación clara, rápida y segura para todo tu equipo.
+        </p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="sr-submit sr-submit--light" (click)="start()">
+          <span>COMENZAR</span>
+          <span class="cta-arrow">
+            <app-icon name="arrow-right-line" [size]="20" />
+          </span>
+        </button>
+
+        <p class="secure-note">
+          <app-icon name="shield-check-line" [size]="16" />
+          <span>Vinculación segura en este dispositivo</span>
+        </p>
+      </div>
+    </section>
+
+    <footer class="sr-org sr-stage-body">Grand Sirenis San Andrés Islas</footer>
+  </main>
+</ion-content>

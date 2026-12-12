@@ -1,6 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = 'http://localhost:4200';
+const baseURL = process.env['PLAYWRIGHT_BASE_URL'] ?? 'http://localhost:4200';
+
+const chromiumArgs = [
+  '--use-fake-ui-for-media-stream',
+  '--use-fake-device-for-media-stream',
+  '--autoplay-policy=no-user-gesture-required',
+];
 
 export default defineConfig({
   testDir: './e2e',
@@ -11,20 +17,15 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
   },
   projects: [
     {
-      name: 'Mobile Chrome',
+      name: 'Mobile Chromium',
       use: {
         ...devices['Pixel 7'],
         permissions: ['microphone'],
-        launchOptions: {
-          args: [
-            '--use-fake-ui-for-media-stream',
-            '--use-fake-device-for-media-stream',
-            '--autoplay-policy=no-user-gesture-required',
-          ],
-        },
+        launchOptions: { args: chromiumArgs },
       },
     },
   ],

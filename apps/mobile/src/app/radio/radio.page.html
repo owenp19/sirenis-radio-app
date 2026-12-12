@@ -1,0 +1,293 @@
+<ion-content [fullscreen]="true">
+  <main class="radio sr-stage">
+    <div class="sr-stage-grid" aria-hidden="true"></div>
+    <span class="radio-glow" aria-hidden="true"></span>
+
+    <div class="radio-body sr-stage-body">
+      <header class="radio-head">
+        <img
+          class="radio-logo"
+          src="assets/branding/Sirenis_Radio_Logotipo_Blanco_Transparente.png"
+          alt="Sirenis Radio"
+        />
+
+        <div class="head-actions">
+          <span id="radio-connection" class="conn-pill" [class]="'conn-pill is-' + connection()" role="status">
+            <span class="conn-dot" aria-hidden="true"></span>
+            {{ connectionLabel() }}
+          </span>
+
+          <button
+            id="settings-button"
+            type="button"
+            class="icon-btn"
+            aria-label="Ajustes del dispositivo"
+            (click)="settingsOpen.set(true)"
+          >
+            <app-icon name="settings-4-line" [size]="20" />
+          </button>
+        </div>
+      </header>
+
+      <section class="identity" aria-label="Tu identidad">
+        <span class="identity-avatar" aria-hidden="true">{{ initials() }}</span>
+
+        <div class="identity-copy">
+          <p class="identity-name">{{ user()?.name ?? 'Trabajador' }}</p>
+          <p class="identity-meta">
+            {{ departmentName() }} @if (user()?.employee_code) { · {{ user()?.employee_code }} }
+          </p>
+        </div>
+
+        <span class="secure-chip" [class.is-on]="e2eeEnabled()">
+          <app-icon name="lock-2-line" [size]="14" />
+          E2EE
+        </span>
+      </section>
+
+      <button
+        id="channel-button"
+        type="button"
+        class="channel-card"
+        [disabled]="transmitting()"
+        [attr.aria-expanded]="channelMenuOpen()"
+        aria-controls="channel-sheet"
+        (click)="channelMenuOpen.set(true)"
+      >
+        <span class="channel-icon" aria-hidden="true">
+          <app-icon name="radio-line" [size]="22" />
+        </span>
+
+        <span class="channel-copy">
+          <span class="channel-label">CANAL ACTUAL</span>
+          <span class="channel-name">{{ selectedChannel()?.name ?? 'Sin canal' }}</span>
+          <span class="channel-meta">{{ selectedChannel()?.code }} · {{ peerCount() }} en el canal</span>
+        </span>
+
+        <app-icon name="arrow-down-s-line" [size]="20" extraClass="channel-chevron" />
+      </button>
+
+      <p id="radio-speaking" class="stage-status" role="status" aria-live="polite">
+        @if (activeRemoteSpeaker(); as speaker) {
+        <span class="stage-status-live">
+          <app-icon name="volume-up-fill" [size]="17" />
+          {{ speaker }} está hablando
+        </span>
+        } @else if (channelNotice(); as notice) {
+        <span class="stage-status-busy">
+          <app-icon name="user-voice-line" [size]="17" />
+          {{ notice }}
+        </span>
+        } @else if (connection() !== 'connected') {
+        <span class="stage-status-off">
+          <app-icon name="wifi-off-line" [size]="17" />
+          {{ connectionError() ?? (connection() === 'reconnecting' ? 'Reconectando con el canal…' : 'Conectando con el
+          canal…') }}
+        </span>
+        } @else {
+        <span class="stage-status-ready">
+          <app-icon name="mic-line" [size]="17" />
+          Canal libre · mantén para hablar
+        </span>
+        }
+      </p>
+
+      <section
+        class="ptt-stage"
+        [class.is-live]="transmitting()"
+        [class.is-acquiring]="acquiring()"
+        aria-label="Push to talk"
+      >
+        <span class="ptt-aura" aria-hidden="true"></span>
+        <span class="ptt-ring ptt-ring--one" aria-hidden="true"></span>
+        <span class="ptt-ring ptt-ring--two" aria-hidden="true"></span>
+        <span class="ptt-ring ptt-ring--three" aria-hidden="true"></span>
+
+        <button
+          id="ptt-button"
+          type="button"
+          class="ptt"
+          [disabled]="!canTransmit()"
+          [attr.aria-pressed]="transmitting()"
+          [attr.aria-busy]="acquiring()"
+          aria-describedby="ptt-help"
+          (pointerdown)="onPointerDown($event)"
+          (pointerup)="onPointerUp()"
+          (pointercancel)="onPointerUp()"
+          (lostpointercapture)="onPointerUp()"
+          (contextmenu)="$event.preventDefault()"
+          (keydown)="onKeyDown($event)"
+          (keyup)="onKeyUp($event)"
+        >
+          <span class="ptt-face">
+            <span class="ptt-icon" aria-hidden="true">
+              <app-icon [name]="transmitting() ? 'mic-fill' : 'mic-line'" [size]="52" />
+            </span>
+
+            <span id="transmission-status" class="ptt-label">
+              {{ transmitting() ? 'TRANSMITIENDO' : acquiring() ? 'CONECTANDO…' : 'MANTENER PARA HABLAR' }}
+            </span>
+
+            <span class="ptt-wave" aria-hidden="true"> <i></i><i></i><i></i><i></i><i></i> </span>
+          </span>
+        </button>
+      </section>
+
+      <p id="ptt-help" class="ptt-help">
+        @if (connection() !== 'connected') { La radio se activará cuando recuperes la conexión. } @else { Suelta el
+        botón para escuchar. Solo una persona puede hablar a la vez. }
+      </p>
+
+      @if (microphoneError(); as message) {
+      <div id="mic-error" class="radio-alert" role="alert">
+        <app-icon name="error-warning-line" [size]="18" />
+        <span>{{ message }}</span>
+        <button type="button" class="alert-action" (click)="prepareMicrophone()">ACTIVAR</button>
+      </div>
+      } @if (connection() === 'disconnected' || connectionError()) {
+      <button type="button" class="retry-action" (click)="retryConnection()">
+        <app-icon name="refresh-line" [size]="18" />
+        REINTENTAR CONEXIÓN
+      </button>
+      }
+
+      <section class="people" aria-labelledby="people-title">
+        <header class="people-head">
+          <h2 id="people-title">EN EL CANAL</h2>
+          <span class="people-count">{{ peerCount() }}</span>
+        </header>
+
+        <ul class="people-list">
+          @for (person of people(); track person.identity) {
+          <li class="radio-person" [class.is-speaking]="person.isSpeaking">
+            <span class="person-avatar" aria-hidden="true">{{ person.initials }}</span>
+            <span class="person-name">{{ person.isSelf ? 'Tú' : person.name }}</span>
+            @if (person.isSpeaking) {
+            <app-icon name="volume-up-fill" [size]="16" extraClass="person-wave" />
+            }
+          </li>
+          }
+        </ul>
+      </section>
+
+      <footer class="radio-foot">
+        <span class="foot-note">
+          <app-icon name="shield-check-line" [size]="16" />
+          {{ e2eeEnabled() ? 'Audio cifrado E2EE' : 'Conexión segura' }}
+        </span>
+        <span class="foot-device">{{ device()?.name ?? 'Dispositivo autorizado' }}</span>
+      </footer>
+    </div>
+
+    @if (channelMenuOpen()) {
+    <div class="sheet-backdrop" (click)="channelMenuOpen.set(false)" aria-hidden="true"></div>
+
+    <section id="channel-sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="channel-sheet-title">
+      <header class="sheet-head">
+        <div>
+          <p class="sheet-eyebrow">SELECCIONA TU FRECUENCIA</p>
+          <h2 id="channel-sheet-title" class="sheet-title">Canales</h2>
+        </div>
+        <button type="button" class="icon-btn" aria-label="Cerrar canales" (click)="channelMenuOpen.set(false)">
+          <app-icon name="close-line" [size]="20" />
+        </button>
+      </header>
+
+      <ul class="channel-list">
+        @for (channel of channels(); track channel.id) {
+        <li>
+          <button
+            type="button"
+            class="channel-option"
+            [class.is-active]="channel.id === selectedChannel()?.id"
+            [disabled]="channel.id === selectedChannel()?.id"
+            (click)="selectChannel(channel)"
+          >
+            <span class="channel-option-icon" aria-hidden="true">
+              <app-icon [name]="channel.id === selectedChannel()?.id ? 'radio-fill' : 'radio-line'" [size]="20" />
+            </span>
+
+            <span class="channel-option-copy">
+              <span class="channel-option-name">{{ channel.name }}</span>
+              <span class="channel-option-meta">{{ channel.description ?? channel.code }}</span>
+            </span>
+
+            @if (channel.id === selectedChannel()?.id) {
+            <app-icon name="check-line" [size]="20" />
+            }
+          </button>
+        </li>
+        }
+      </ul>
+    </section>
+    } @if (settingsOpen()) {
+    <div class="sheet-backdrop" (click)="settingsOpen.set(false)" aria-hidden="true"></div>
+
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-sheet-title">
+      <header class="sheet-head">
+        <div>
+          <p class="sheet-eyebrow">VINCULACIÓN DEL DISPOSITIVO</p>
+          <h2 id="settings-sheet-title" class="sheet-title">Ajustes</h2>
+        </div>
+        <button type="button" class="icon-btn" aria-label="Cerrar ajustes" (click)="settingsOpen.set(false)">
+          <app-icon name="close-line" [size]="20" />
+        </button>
+      </header>
+
+      <div class="settings-device">
+        <span class="settings-icon" aria-hidden="true"><app-icon name="smartphone-line" [size]="22" /></span>
+        <div>
+          <p class="settings-device-name">{{ device()?.name ?? 'Dispositivo autorizado' }}</p>
+          <p class="settings-device-meta">
+            {{ device()?.platform ?? 'android' }} · {{ user()?.employee_code ?? 'Sirenis' }}
+          </p>
+        </div>
+        <app-icon name="checkbox-circle-fill" [size]="22" extraClass="settings-ok" />
+      </div>
+
+      @if (serviceError(); as message) {
+      <p class="radio-alert" role="alert">
+        <app-icon name="error-warning-line" [size]="18" />
+        <span>{{ message }}</span>
+      </p>
+      }
+
+      <button type="button" class="sheet-action" [disabled]="verifying()" (click)="verifySession()">
+        <app-icon name="refresh-line" [size]="18" />
+        {{ verifying() ? 'Verificando…' : 'Verificar dispositivo' }}
+      </button>
+
+      @if (!confirmingUnlink()) {
+      <button
+        type="button"
+        class="sheet-action sheet-action--danger"
+        [disabled]="revoking()"
+        (click)="confirmingUnlink.set(true)"
+      >
+        <app-icon name="link-unlink" [size]="18" />
+        Desvincular este dispositivo
+      </button>
+      } @else {
+      <div class="unlink-confirm" role="alertdialog" aria-labelledby="unlink-title">
+        <p id="unlink-title" class="unlink-title">¿Desvincular este dispositivo?</p>
+        <p class="unlink-text">Necesitarás un nuevo código de activación para volver a usar la radio.</p>
+
+        <div class="unlink-actions">
+          <button type="button" class="sheet-action" [disabled]="revoking()" (click)="confirmingUnlink.set(false)">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="sheet-action sheet-action--danger"
+            [disabled]="revoking()"
+            (click)="revokeDevice()"
+          >
+            {{ revoking() ? 'Desvinculando…' : 'Desvincular' }}
+          </button>
+        </div>
+      </div>
+      }
+    </section>
+    }
+  </main>
+</ion-content>
